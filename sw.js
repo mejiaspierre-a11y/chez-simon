@@ -1,5 +1,5 @@
 // Chez Simon : cache hors ligne. Changer le numéro de version force la mise à jour du cache.
-const CACHE = 'chez-simon-v5';
+const CACHE = 'chez-simon-v6';
 const COEUR = ['./', './index.html', './icon.png', './manifest.webmanifest'];
 const THREE = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 
