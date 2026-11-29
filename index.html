@@ -13,7 +13,7 @@
 <title>Chez Simon, gestion du restaurant</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root {
   --bottle: #14382B;
@@ -736,8 +736,8 @@ function ficheClient() {
   </div>`;
 }
 function vueClients() {
-  if (!client(ui.clientId)) ui.clientId = [...db.clients].sort((a, b) => statsClient(b.id).visites - statsClient(a.id).visites)[0]?.id;
   const sts = db.clients.map(c => statsClient(c.id));
+  if (!client(ui.clientId)) ui.clientId = db.clients[sts.reduce((m, s, i) => s.visites > sts[m].visites ? i : m, 0)]?.id;
   const chips = [['tous', 'Tous'], ['habitues', 'Habitués'], ['vip', 'VIP'], ['allergies', 'Allergies']];
   return `
     <div class="head">
@@ -824,12 +824,13 @@ async function salle3D() {
   if (!box.isConnected || box.firstChild) return;
   const T = THREE, scene = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, 1, 600);
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const petit = matchMedia('(max-width: 860px)').matches;   // téléphone : moins de pixels et d'ombres à calculer
+  renderer.setPixelRatio(Math.min(devicePixelRatio, petit ? 1.5 : 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   box.append(renderer.domElement);
   scene.add(new T.HemisphereLight(0xffffff, 0x8fa08c, 0.62));
   const sun = new T.DirectionalLight(0xfff3d6, 0.55);
-  sun.position.set(-40, 90, 50); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  sun.position.set(-40, 90, 50); sun.castShadow = true; sun.shadow.mapSize.set(petit ? 1024 : 2048, petit ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 55, bottom: -55, near: 1, far: 260 });
   scene.add(sun);
   const mesh = (geo, color, x, y, z, parent = scene) => {
