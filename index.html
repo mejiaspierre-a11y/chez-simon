@@ -1,0 +1,1321 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chez Simon">
+<meta name="theme-color" content="#14382B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Chez Simon, gestion du restaurant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bottle: #14382B;
+  --bottle-2: #1F4F3C;
+  --paper: #ECF0E8;
+  --card: #FAFCF8;
+  --ink: #17221D;
+  --muted: #5B6960;
+  --line: #D3DACF;
+  --butter: #F0C544;
+  --butter-pale: #FBF0C4;
+  --wine: #8E2140;
+  --wine-pale: #F6E3E8;
+  --done: #DDE3DA;
+  --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--body);
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+}
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.1; }
+h1 { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1rem; font-weight: 700; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--bottle); outline-offset: 2px; }
+
+/* Barre latérale */
+.side {
+  background: var(--bottle);
+  color: var(--paper);
+  padding: 28px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.side :focus-visible { outline-color: var(--butter); }
+.brand { font: 700 1.5rem/1 var(--display); letter-spacing: -0.02em; padding: 0 10px; }
+.brand small { display: block; font: 400 0.8rem/1.4 var(--body); letter-spacing: 0; opacity: 0.7; margin-top: 6px; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav button {
+  background: none; border: 0; text-align: left;
+  color: inherit; opacity: 0.72;
+  padding: 9px 10px; border-radius: 6px;
+  border-left: 3px solid transparent;
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: 500;
+}
+.nav button:hover { opacity: 1; background: var(--bottle-2); }
+.nav button[aria-current="page"] { opacity: 1; border-left-color: var(--butter); background: var(--bottle-2); }
+.nav .count { font-size: 0.8rem; background: var(--butter); color: var(--ink); border-radius: 99px; padding: 0 8px; font-weight: 600; }
+.side-foot { margin-top: auto; padding: 0 10px; font-size: 0.8rem; }
+.side-foot button { background: none; border: 0; color: inherit; opacity: 0.65; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+.side-foot button:hover { opacity: 1; }
+
+/* Contenu */
+main { padding: 32px 36px 64px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 8px; }
+.head-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.lede { color: var(--muted); max-width: 70ch; margin-bottom: 24px; }
+.lede strong { color: var(--ink); font-weight: 600; }
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 32px 0 12px; }
+.section-title span { color: var(--muted); font-size: 0.875rem; }
+
+.btn {
+  background: var(--bottle); color: var(--paper);
+  border: 1px solid var(--bottle); border-radius: 6px;
+  padding: 8px 14px; font-weight: 600; white-space: nowrap;
+}
+.btn:hover { background: var(--bottle-2); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--bottle); background: var(--card); }
+.btn.small { padding: 4px 10px; font-size: 0.85rem; font-weight: 500; }
+.btn.danger { background: transparent; color: var(--wine); border-color: transparent; padding-left: 0; }
+.btn.danger:hover { text-decoration: underline; background: transparent; }
+
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--card); }
+.seg button { background: none; border: 0; padding: 8px 14px; font-weight: 500; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--bottle); color: var(--paper); }
+.daynav { display: inline-flex; align-items: center; gap: 4px; }
+.daynav button { width: 36px; height: 36px; border: 1px solid var(--line); background: var(--card); border-radius: 6px; font-size: 1.1rem; line-height: 1; }
+.daynav button:hover { border-color: var(--bottle); }
+.daynav .today { width: auto; padding: 0 12px; font-size: 0.9rem; font-weight: 500; }
+input[type="date"], input[type="text"], input[type="tel"], input[type="email"], input[type="number"], input[type="search"], select, textarea {
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; min-height: 36px;
+}
+input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+
+/* Planning du service */
+.timeline-wrap { overflow-x: auto; }
+.timeline { min-width: 720px; padding: 12px 16px 14px 0; }
+.tl-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: stretch; }
+.tl-label { white-space: nowrap; padding: 0 12px 0 16px; display: flex; align-items: baseline; gap: 6px; font-weight: 600; line-height: 34px; }
+.tl-label small { color: var(--muted); font-weight: 400; font-size: 0.78rem; }
+.tl-hours { display: grid; color: var(--muted); font-size: 0.8rem; padding-bottom: 6px; }
+.tl-hours span { grid-column: span 4; padding-left: 4px; border-left: 1px solid transparent; }
+.tl-track {
+  position: relative; display: grid; height: 34px; margin-bottom: 4px;
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+  background-color: var(--paper);
+  border-radius: 4px;
+}
+.tl-block {
+  grid-row: 1; margin: 3px 1px; padding: 0 8px; min-width: 0;
+  border: 1px solid transparent; border-radius: 4px;
+  text-align: left; font-size: 0.85rem; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: var(--bottle); color: var(--paper);
+}
+.tl-block b { font-weight: 600; opacity: 0.8; margin-left: 4px; }
+.tl-block.attente { background: var(--card); color: var(--ink); border: 1px dashed var(--bottle); }
+.tl-block.arrivee { background: var(--butter); color: var(--ink); }
+.tl-block.terminee { background: var(--done); color: var(--muted); }
+.tl-block:hover { filter: brightness(1.08); }
+.tl-now { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--wine); pointer-events: none; z-index: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 6px; background: var(--bottle); vertical-align: baseline; }
+.legend i.attente { background: var(--card); border: 1px dashed var(--bottle); }
+.legend i.arrivee { background: var(--butter); }
+.legend i.terminee { background: var(--done); }
+.legend i.now { width: 2px; height: 12px; background: var(--wine); border-radius: 0; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 32px; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.rows li:first-child { border-top: 0; }
+.rows .time { font: 700 1.05rem/1 var(--display); }
+.rows .who button { background: none; border: 0; padding: 0; font-weight: 600; text-align: left; }
+.rows .who button:hover { text-decoration: underline; }
+.rows .meta { color: var(--muted); font-size: 0.875rem; }
+.rows .acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.rows li.dim { opacity: 0.6; }
+.notes { list-style: none; margin: 0; padding: 0; }
+.notes li { padding: 10px 0 10px 14px; border-left: 3px solid var(--line); margin-bottom: 8px; }
+.notes li.alert { border-left-color: var(--wine); }
+.notes li.vip { border-left-color: var(--butter); }
+.notes .meta { color: var(--muted); font-size: 0.875rem; }
+.empty { color: var(--muted); padding: 20px 0; }
+
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; white-space: nowrap; }
+.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--bottle); }
+.pill.attente::before { background: transparent; border: 1.5px dashed var(--bottle); }
+.pill.arrivee::before { background: var(--butter); box-shadow: 0 0 0 1px #b8922a; }
+.pill.terminee::before { background: #a9b3a8; }
+.pill.annulee::before, .pill.noshow::before { background: var(--wine); }
+.tag { display: inline-block; font-size: 0.8rem; font-weight: 500; padding: 1px 9px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); }
+.tag.vip { background: var(--butter); border-color: var(--butter); }
+.tag.allergy { background: var(--wine-pale); border-color: var(--wine-pale); color: var(--wine); }
+
+/* Réservations */
+.week { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(64px, 1fr); gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 24px; }
+.week button { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px 6px; text-align: center; line-height: 1.25; }
+.week button:hover { border-color: var(--bottle); }
+.week button[aria-pressed="true"] { background: var(--bottle); color: var(--paper); border-color: var(--bottle); }
+.week .d { display: block; font-size: 0.8rem; opacity: 0.75; }
+.week .n { display: block; font: 700 1.25rem/1.2 var(--display); }
+.week .c { display: block; font-size: 0.78rem; opacity: 0.75; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: 0.85rem; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tr.group td { background: var(--paper); font-weight: 600; font-size: 0.875rem; padding: 6px 14px; }
+tr.group span { color: var(--muted); font-weight: 400; margin-left: 8px; }
+tr.off td:not(:last-child) { color: var(--muted); }
+tr.off .nm { text-decoration: line-through; }
+td .link { background: none; border: 0; padding: 0; font-weight: 600; text-align: left; }
+td .link:hover { text-decoration: underline; }
+td.num { font-weight: 600; }
+
+/* Clients */
+.crm { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+.crm-list { overflow: hidden; }
+.crm-search { padding: 12px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+.crm-search input { width: 100%; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { background: none; border: 1px solid var(--line); border-radius: 99px; padding: 2px 11px; font-size: 0.85rem; color: var(--muted); }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.crm-items { list-style: none; margin: 0; padding: 0; max-height: 66vh; overflow-y: auto; }
+.crm-items button { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; padding: 10px 12px; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; }
+.crm-items li:last-child button { border-bottom: 0; }
+.crm-items button:hover { background: var(--paper); }
+.crm-items button[aria-current="true"] { border-left-color: var(--bottle); background: var(--paper); }
+.crm-items .nm { font-weight: 600; }
+.crm-items .sub { color: var(--muted); font-size: 0.85rem; grid-column: 1 / -1; }
+.fiche { padding: 24px 28px 28px; }
+.fiche-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 20px; align-items: flex-start; }
+.fiche-head h2 { font-size: 1.9rem; letter-spacing: -0.02em; }
+.fiche-contact { color: var(--muted); margin-top: 6px; }
+.fiche-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 24px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.figures div { padding: 14px 16px 14px 0; }
+.figures div + div { border-left: 1px solid var(--line); padding-left: 16px; }
+.figures dt { color: var(--muted); font-size: 0.85rem; }
+.figures dd { margin: 2px 0 0; font: 700 1.5rem/1.2 var(--display); }
+.note-box { background: var(--butter-pale); border-radius: 6px; padding: 12px 14px; margin-bottom: 8px; max-width: 70ch; }
+.next-box { border: 1px solid var(--bottle); border-radius: 6px; padding: 10px 14px; margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+
+/* Salle */
+.plan-wrap { overflow-x: auto; }
+.plan { position: relative; aspect-ratio: 100 / 62; min-width: 600px; }
+.plan .zone { position: absolute; color: var(--muted); font-size: 0.8rem; }
+.plan .zone.top { top: 1.5%; left: 5%; right: 40%; border-top: 3px double var(--line); padding-top: 2px; }
+.plan .zone.bar { right: 3%; bottom: 6%; width: 22%; border-bottom: 6px solid var(--line); text-align: right; padding-bottom: 2px; }
+.plan .zone.door { left: 60%; bottom: 2%; }
+.tbl {
+  position: absolute; border: 1.5px solid var(--bottle); border-radius: 8px;
+  background: var(--card); padding: 4px; line-height: 1.2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  overflow: hidden;
+}
+.tbl.rond { border-radius: 50%; }
+.tbl .id { font: 700 1.05rem/1.1 var(--display); }
+.tbl .st { font-size: 0.75rem; max-width: 100%; }
+.tbl .st span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tbl.libre .st { color: var(--muted); }
+.tbl.reservee { background: var(--bottle); color: var(--paper); }
+.tbl.occupee { background: var(--butter); border-color: #b8922a; }
+.tbl:hover { box-shadow: 0 0 0 3px rgba(20, 56, 43, 0.18); }
+
+/* Bons de commande */
+.board { display: grid; grid-template-columns: repeat(4, minmax(200px, 1fr)); gap: 14px; align-items: start; overflow-x: auto; background: var(--bottle); border-radius: 8px; padding: 16px 16px 20px; min-height: 420px; }
+.col h2 { display: flex; justify-content: space-between; align-items: baseline; color: var(--paper); font-size: 1rem; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid rgba(236, 240, 232, 0.3); }
+.col h2 span { font: 500 0.85rem var(--body); opacity: 0.7; }
+.col-list { display: grid; gap: 12px; }
+.bon {
+  position: relative; background: #fff; color: var(--ink); border-top: 5px solid var(--butter); padding: 10px 12px 22px;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+}
+.bon.attente { border-top-color: #9aa79c; }
+.bon.pret { border-top-color: #3E9B6E; }
+.bon.parti { opacity: 0.62; border-top-color: var(--done); }
+.bon.reclame { border-top-color: var(--wine); }
+.bon header { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.bon .tb { font: 700 1.6rem/1 var(--display); letter-spacing: -0.02em; }
+.bon .sv { font-weight: 600; line-height: 1.2; }
+.bon .sv small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+.bon .age { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+.bon .age.tard { color: var(--wine); font-weight: 600; }
+.bon ul { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px dashed var(--line); }
+.bon li b { display: inline-block; min-width: 1.4em; }
+.bon .tampon { display: inline-block; margin-top: 10px; padding: 2px 8px; border: 2px solid var(--wine); color: var(--wine); font-weight: 600; font-size: 0.85rem; border-radius: 4px; transform: rotate(-2deg); animation: tampon 0.9s ease-in-out infinite alternate; }
+@keyframes tampon { to { background: var(--wine-pale); } }
+.bon footer { display: flex; gap: 6px; margin-top: 12px; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
+legend { font: 700 1rem var(--display); padding: 0; margin-bottom: 4px; }
+label.qte { grid-template-columns: 64px 1fr auto; align-items: center; gap: 10px; font-weight: 400; font-size: 0.95rem; }
+label.qte input { min-height: 30px; padding: 3px 8px; }
+@media (prefers-reduced-motion: reduce) { .bon .tampon { animation: none; } }
+
+#salle3d { height: min(64vh, 560px); }
+#salle3d canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; border-radius: 8px 8px 0 0; }
+
+/* Fenêtres */
+dialog { border: 0; border-radius: 10px; padding: 0; width: min(560px, calc(100vw - 32px)); background: var(--card); color: var(--ink); box-shadow: 0 24px 60px rgba(13, 36, 28, 0.35); }
+dialog::backdrop { background: rgba(13, 36, 28, 0.55); }
+dialog form { padding: 24px 28px; display: grid; gap: 16px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: 1.3fr 1fr 0.8fr; gap: 14px; }
+label { display: grid; gap: 4px; font-size: 0.875rem; font-weight: 500; }
+label input, label select, label textarea { width: 100%; font-weight: 400; font-size: 0.95rem; }
+textarea { resize: vertical; min-height: 64px; }
+.hint { color: var(--muted); font-weight: 400; }
+.form-error { background: var(--wine-pale); color: var(--wine); border-radius: 6px; padding: 10px 12px; font-size: 0.9rem; }
+.form-error:empty { display: none; }
+.form-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; }
+.form-foot div { display: flex; gap: 8px; }
+#toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: var(--ink); color: var(--paper); padding: 10px 18px; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 50; max-width: calc(100vw - 32px); }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 860px) {
+  body { display: block; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .side { position: fixed; top: auto; bottom: 0; left: 0; right: 0; height: auto; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 20; flex-direction: row; gap: 0; }
+  .brand, .side-foot { display: none; }
+  .nav { flex-direction: row; flex: 1; }
+  .nav button { flex: 1 1 auto; justify-content: center; gap: 4px; border-left: 0; border-top: 3px solid transparent; font-size: 0.75rem; padding: 8px 3px; }
+  .nav .count { font-size: 0.68rem; padding: 0 5px; }
+  .nav button[aria-current="page"] { border-top-color: var(--butter); }
+  main { padding: 20px 16px 40px; }
+  h1 { font-size: 1.7rem; }
+  .cols, .crm { grid-template-columns: minmax(0, 1fr); }
+  .crm-items { max-height: 260px; }
+  .figures { grid-template-columns: 1fr 1fr; }
+  .figures div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .figures div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .fiche { padding: 20px 16px; }
+  .grid3 { grid-template-columns: 1fr 1fr; }
+  .rows li { grid-template-columns: 48px minmax(0, 1fr); }
+  .rows .acts { grid-column: 2; justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<aside class="side">
+  <div class="brand">Chez Simon<small>Bistrot, 12 tables, 46 couverts</small></div>
+  <nav class="nav" aria-label="Sections">
+    <button data-act="vue" data-val="service">Service</button>
+    <button data-act="vue" data-val="bons">Bons</button>
+    <button data-act="vue" data-val="reservations">Réservations</button>
+    <button data-act="vue" data-val="clients">Clients</button>
+    <button data-act="vue" data-val="salle">Salle</button>
+  </nav>
+  <div class="side-foot">
+    <p style="opacity:.65;margin-bottom:6px">Prototype : les données restent dans ce navigateur.</p>
+    <button data-act="reset">Remettre les données de démo</button>
+  </div>
+</aside>
+
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- Outils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const mins = h => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const heureFr = h => h.replace(':', 'h').replace(/h00$/, 'h').replace(/^0/, '');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const jourLong = s => cap(parse(s).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }));
+const jourCourt = s => parse(s).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+const euro = n => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
+const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
+const uid = () => Math.random().toString(36).slice(2, 10);
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const TODAY = iso(new Date());
+
+const SERVICES = {
+  dejeuner: { label: 'Déjeuner', debut: 12 * 60, fin: 16 * 60, premier: 12 * 60, dernier: 14 * 60 },
+  diner: { label: 'Dîner', debut: 19 * 60, fin: 24 * 60, premier: 19 * 60, dernier: 21 * 60 + 45 }
+};
+const STATUTS = { attente: 'À confirmer', confirmee: 'Confirmée', arrivee: 'À table', terminee: 'Terminée', annulee: 'Annulée', noshow: 'Absent' };
+const creneaux = s => { const out = []; for (let m = SERVICES[s].premier; m <= SERVICES[s].dernier; m += 15) out.push(hhmm(m)); return out; };
+const serviceDe = r => mins(r.heure) < 17 * 60 ? 'dejeuner' : 'diner';
+const duree = r => r.couverts <= 2 ? 90 : 120;
+const actif = r => r.statut !== 'annulee' && r.statut !== 'noshow';
+const parHeure = (a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure);
+
+/* ---------- Données ---------- */
+const KEY = 'passeplat.v3';
+let db;
+const save = () => { db.modifie = true; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+const client = id => db.clients.find(c => c.id === id);
+const table = id => db.tables.find(t => t.id === id);
+const resasDu = date => db.reservations.filter(r => r.date === date).sort(parHeure);
+
+function conflit(r, liste = db.reservations) {
+  const a = mins(r.heure), b = a + duree(r);
+  return liste.find(o => o.id !== r.id && o.date === r.date && o.tableId === r.tableId && actif(o) && mins(o.heure) < b && a < mins(o.heure) + duree(o));
+}
+function tableLibre(r, liste = db.reservations, tables = db.tables) {
+  return [...tables].sort((x, y) => x.places - y.places)
+    .find(t => t.places >= r.couverts && !conflit({ ...r, tableId: t.id }, liste));
+}
+
+function seed() {
+  let a = 20261129;
+  const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = arr => arr[Math.floor(rnd() * arr.length)];
+  const tables = [
+    { id: 'T1', places: 2, x: 5, y: 8, w: 10, h: 10 }, { id: 'T2', places: 2, x: 20, y: 8, w: 10, h: 10 },
+    { id: 'T3', places: 2, x: 35, y: 8, w: 10, h: 10 }, { id: 'T4', places: 2, x: 50, y: 8, w: 10, h: 10 },
+    { id: 'T5', places: 4, x: 5, y: 26, w: 13, h: 13 }, { id: 'T6', places: 4, x: 23, y: 26, w: 13, h: 13 },
+    { id: 'T7', places: 4, x: 41, y: 26, w: 13, h: 13 }, { id: 'T8', places: 4, x: 59, y: 26, w: 13, h: 13 },
+    { id: 'T9', places: 6, x: 5, y: 46, w: 22, h: 11 }, { id: 'T10', places: 6, x: 32, y: 46, w: 22, h: 11 },
+    { id: 'T11', places: 8, x: 77, y: 8, w: 18, h: 18, rond: true }, { id: 'C1', places: 2, x: 80, y: 40, w: 12, h: 9 }
+  ];
+  const fiches = [
+    ['Camille Roussel', ['VIP'], 'Fruits à coque', 'Préfère la table ronde près de la verrière. Invite souvent des clients.', 9],
+    ['Marc Delaunay', ['Entreprise'], '', "Déjeuners d'affaires, facture au nom du cabinet Delaunay.", 8],
+    ['Antoine Lefèvre', [], '', 'Amateur de vins du Jura, lui proposer les nouveautés de la cave.', 7],
+    ['Sophie Marchand', ['Végétarienne'], '', '', 6],
+    ['Hugo Charpentier', [], '', 'Vient en famille le dimanche, prévoir une chaise haute.', 6],
+    ['Julien Perrin', [], 'Gluten', 'Demande le pain sans gluten servi à part.', 5],
+    ['Nadia Benali', ['VIP'], '', 'Journaliste culinaire, apprécie la discrétion.', 4],
+    ['Olivier Masson', ['Entreprise'], '', '', 4],
+    ['Élodie Garnier', [], 'Crustacés', '', 3],
+    ['Inès Fontaine', [], '', 'Anniversaire le 12 décembre.', 3],
+    ['Léa Dumont', ['Végétarienne'], 'Lactose', '', 3],
+    ['Yasmine Haddad', [], 'Arachides', 'Aime la table au comptoir.', 3],
+    ['Thomas Girard', [], '', '', 2],
+    ['Pierre Vasseur', [], '', 'A annulé deux fois à la dernière minute, rappeler la veille.', 2],
+    ['Claire Royer', [], '', '', 2],
+    ['Bastien Collet', [], '', '', 1]
+  ];
+  const clients = fiches.map(([nom, tags, allergies, notes], i) => ({
+    id: 'c' + (i + 1), nom, tags, allergies, notes,
+    tel: `06 39 98 ${String(10 + i * 5).padStart(2, '0')} ${String(17 + i * 4).padStart(2, '0')}`,
+    email: nom.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(' ', '.') + '@example.fr',
+    cree: addDays(TODAY, -60 - i * 9)
+  }));
+  // Clients de passage, pour que les habitués ressortent vraiment du lot
+  const prenoms = ['Louis', 'Emma', 'Gabriel', 'Jade', 'Raphaël', 'Louise', 'Arthur', 'Alice', 'Jules', 'Chloé', 'Adam', 'Lina', 'Maël', 'Rose', 'Lucas', 'Anna', 'Noé', 'Mila', 'Karim', 'Sarah'];
+  const noms = ['Bernard', 'Petit', 'Durand', 'Leroy', 'Moreau', 'Simon', 'Laurent', 'Michel', 'Garcia', 'Roux', 'Fournier', 'Morel', 'Girault', 'André', 'Mercier', 'Blanc', 'Guérin', 'Boyer', 'Chevalier', 'Nguyen'];
+  const pris = new Set(clients.map(c => c.nom));
+  while (clients.length < 150) {
+    const nom = pick(prenoms) + ' ' + pick(noms);
+    if (pris.has(nom)) continue;
+    pris.add(nom);
+    const i = clients.length;
+    clients.push({
+      id: 'c' + (i + 1), nom, tags: [], notes: '',
+      allergies: rnd() < 0.06 ? pick(['Gluten', 'Lactose', 'Arachides', 'Œufs']) : '',
+      tel: `06 39 98 ${String(i % 100).padStart(2, '0')} ${String((i * 7) % 100).padStart(2, '0')}`,
+      email: '', cree: addDays(TODAY, -Math.floor(rnd() * 60))
+    });
+  }
+  const pool = clients.flatMap((c, i) => Array(i < fiches.length ? Math.ceil(fiches[i][4] / 2.5) : 1).fill(c.id));
+  const notesResa = ['', '', '', '', '', '', 'Anniversaire, bougie sur le dessert', 'Poussette', 'Pressés, spectacle à 21h', 'Table calme si possible'];
+  const reservations = [];
+  let n = 0;
+  const now = nowMin();
+  const gen = (jour, service, combien) => {
+    const date = addDays(TODAY, jour), vus = new Set();
+    for (let i = 0; i < combien; i++) {
+      const clientId = pick(pool);
+      if (vus.has(clientId)) continue;
+      const r = { id: 'r' + (++n), clientId, date, heure: pick(creneaux(service)), couverts: pick([2, 2, 2, 2, 3, 4, 4, 4, 5, 6, 6, 8]), note: pick(notesResa) };
+      const t = tableLibre(r, reservations, tables);
+      if (!t) continue;
+      r.tableId = t.id; vus.add(clientId);
+      const addition = () => r.couverts * Math.round(service === 'dejeuner' ? 26 + rnd() * 22 : 42 + rnd() * 46);
+      const debut = mins(r.heure), p = rnd();
+      if (jour < 0) {
+        r.statut = p < 0.05 ? 'noshow' : p < 0.11 ? 'annulee' : 'terminee';
+      } else if (jour === 0 && debut + duree(r) <= now) r.statut = 'terminee';
+      else if (jour === 0 && debut <= now - 5) r.statut = 'arrivee';
+      else r.statut = p < 0.22 ? 'attente' : 'confirmee';
+      if (r.statut === 'terminee') r.montant = addition();
+      reservations.push(r);
+    }
+  };
+  for (let j = -60; j < 0; j++) { gen(j, 'dejeuner', 3 + Math.floor(rnd() * 4)); gen(j, 'diner', 4 + Math.floor(rnd() * 5)); }
+  gen(0, 'dejeuner', 8); gen(0, 'diner', 18);
+  for (let j = 1; j <= 10; j++) { gen(j, 'dejeuner', 1 + Math.floor(rnd() * 5)); gen(j, 'diner', 2 + Math.floor(rnd() * 7)); }
+  return { tables, clients, reservations, seedDate: TODAY, modifie: false };
+}
+
+function charger() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && d.tables && (d.modifie || d.seedDate === TODAY)) return d;
+  } catch (e) {}
+  const d = seed();
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+  return d;
+}
+db = charger(); db.bons ||= [];
+
+/* ---------- État de l'interface ---------- */
+const ui = {
+  vue: 'service',
+  date: TODAY,
+  service: nowMin() < 16 * 60 ? 'dejeuner' : 'diner',
+  clientId: null,
+  recherche: '',
+  filtreClient: 'tous',
+  filtreStatut: 'tous',
+  heureSalle: null,
+  salle3d: true,
+  sim: false,
+  avance: 0,
+  orbite: { a: -0.5, h: 0.78, d: 150 }
+};
+ui.heureSalle = (() => {
+  const m = Math.floor(nowMin() / 15) * 15, s = SERVICES[ui.service];
+  return hhmm(m >= s.debut && m < s.fin ? m : (ui.service === 'dejeuner' ? 12 * 60 + 30 : 20 * 60));
+})();
+
+function statsClient(id) {
+  const rs = db.reservations.filter(r => r.clientId === id).sort(parHeure);
+  const faites = rs.filter(r => r.statut === 'terminee');
+  const total = faites.reduce((s, r) => s + (r.montant || 0), 0);
+  const couverts = faites.reduce((s, r) => s + r.couverts, 0);
+  return {
+    rs, visites: faites.length, total,
+    parCouvert: couverts ? total / couverts : 0,
+    derniere: faites.length ? faites[faites.length - 1].date : null,
+    prochaine: rs.find(r => r.date >= TODAY && (r.statut === 'confirmee' || r.statut === 'attente')),
+    absences: rs.filter(r => r.statut === 'noshow').length
+  };
+}
+const estHabitue = st => st.visites >= 5;
+
+/* ---------- Fragments communs ---------- */
+const pill = s => `<span class="pill ${s}">${STATUTS[s]}</span>`;
+const navJour = () => `
+  <div class="daynav">
+    <button data-act="jour" data-val="-1" aria-label="Jour précédent">‹</button>
+    <input type="date" value="${ui.date}" data-change="date" aria-label="Date">
+    <button data-act="jour" data-val="1" aria-label="Jour suivant">›</button>
+    ${ui.date !== TODAY ? `<button class="today" data-act="jour" data-val="today">Aujourd'hui</button>` : ''}
+  </div>`;
+const choixService = () => `
+  <div class="seg" role="group" aria-label="Service">
+    ${Object.entries(SERVICES).map(([k, s]) => `<button data-act="service" data-val="${k}" aria-pressed="${ui.service === k}">${s.label}</button>`).join('')}
+  </div>`;
+function tagsClient(c, st) {
+  const out = [];
+  if (c.tags.includes('VIP')) out.push('<span class="tag vip">VIP</span>');
+  if (st && estHabitue(st)) out.push('<span class="tag">Habitué</span>');
+  c.tags.filter(t => t !== 'VIP').forEach(t => out.push(`<span class="tag">${esc(t)}</span>`));
+  if (c.allergies) out.push(`<span class="tag allergy">Allergie : ${esc(c.allergies.toLowerCase())}</span>`);
+  return out.join(' ');
+}
+
+/* ---------- Vue Service ---------- */
+function vueService() {
+  const s = SERVICES[ui.service];
+  const rs = resasDu(ui.date).filter(r => serviceDe(r) === ui.service);
+  const actives = rs.filter(actif);
+  const couverts = actives.reduce((n, r) => n + r.couverts, 0);
+  const aConfirmer = actives.filter(r => r.statut === 'attente').length;
+  const aTable = actives.filter(r => r.statut === 'arrivee').length;
+  const N = (s.fin - s.debut) / 15;
+  const heures = []; for (let m = s.debut; m < s.fin; m += 60) heures.push(`<span>${m / 60}h</span>`);
+  const now = nowMin();
+  const ligneNow = ui.date === TODAY && now >= s.debut && now <= s.fin
+    ? `<div class="tl-now" style="left:${((now - s.debut) / (s.fin - s.debut) * 100).toFixed(2)}%"></div>` : '';
+
+  const lignes = db.tables.map(t => {
+    const blocs = actives.filter(r => r.tableId === t.id).map(r => {
+      const c = client(r.clientId);
+      const col = Math.max(0, (mins(r.heure) - s.debut) / 15) + 1;
+      const len = Math.min(duree(r) / 15, N - col + 1);
+      const nom = c.nom.split(' ').slice(-1)[0];
+      return `<button class="tl-block ${r.statut}" style="grid-column:${col} / span ${len}" data-act="ouvrir-resa" data-id="${r.id}"
+        title="${esc(c.nom)}, ${heureFr(r.heure)}, ${pluriel(r.couverts, 'couvert', 'couverts')}, ${STATUTS[r.statut].toLowerCase()}">${esc(nom)}<b>${r.couverts}</b></button>`;
+    }).join('');
+    return `<div class="tl-row">
+      <div class="tl-label">${t.id} <small>${t.places} pl.</small></div>
+      <div class="tl-track" style="grid-template-columns:repeat(${N},minmax(0,1fr));background-size:${(400 / N).toFixed(4)}% 100%">${blocs}${ligneNow}</div>
+    </div>`;
+  }).join('');
+
+  const liste = rs.length ? `<ul class="rows">${rs.map(r => {
+    const c = client(r.clientId);
+    let acts = '';
+    if (r.statut === 'attente') acts = `<button class="btn small" data-act="statut" data-id="${r.id}" data-val="confirmee">Confirmer</button><button class="btn small ghost" data-act="statut" data-id="${r.id}" data-val="annulee">Annuler</button>`;
+    else if (r.statut === 'confirmee') acts = `<button class="btn small" data-act="statut" data-id="${r.id}" data-val="arrivee">Installer</button><button class="btn small ghost" data-act="statut" data-id="${r.id}" data-val="noshow">Absent</button>`;
+    else if (r.statut === 'arrivee') acts = `<button class="btn small" data-act="cloturer" data-id="${r.id}">Encaisser</button>`;
+    else if (r.statut === 'terminee') acts = `<span class="meta">${euro(r.montant)}</span>`;
+    return `<li class="${actif(r) && r.statut !== 'terminee' ? '' : 'dim'}">
+      <span class="time">${heureFr(r.heure)}</span>
+      <span class="who"><button data-act="ouvrir-resa" data-id="${r.id}">${esc(c.nom)}</button>
+        <div class="meta">${pluriel(r.couverts, 'couvert', 'couverts')}${r.tableId ? ', table ' + r.tableId : ''} &nbsp;${pill(r.statut)}</div></span>
+      <span class="acts">${acts}</span>
+    </li>`;
+  }).join('')}</ul>` : `<p class="empty">Aucune réservation pour ce service.</p>`;
+
+  const infos = actives.filter(r => r.statut !== 'terminee').map(r => {
+    const c = client(r.clientId), lignes = [];
+    if (c.allergies) lignes.push(`<strong>Allergie : ${esc(c.allergies.toLowerCase())}</strong>`);
+    if (r.note) lignes.push(esc(r.note));
+    if (c.notes) lignes.push(esc(c.notes));
+    if (!lignes.length && !c.tags.includes('VIP')) return '';
+    const cls = c.allergies ? 'alert' : c.tags.includes('VIP') ? 'vip' : '';
+    return `<li class="${cls}"><div><strong>${esc(c.nom)}</strong> ${c.tags.includes('VIP') ? '<span class="tag vip">VIP</span>' : ''}</div>
+      <div class="meta">Table ${r.tableId} à ${heureFr(r.heure)}</div>${lignes.map(l => `<div>${l}</div>`).join('')}</li>`;
+  }).join('');
+
+  return `
+    <div class="head">
+      <h1>${jourLong(ui.date)}</h1>
+      <div class="head-tools">${navJour()}${choixService()}<button class="btn" data-act="nouvelle-resa">Nouvelle réservation</button></div>
+    </div>
+    <p class="lede">${actives.length
+      ? `<strong>${pluriel(couverts, 'couvert', 'couverts')}</strong> sur ${pluriel(actives.length, 'réservation', 'réservations')} au ${s.label.toLowerCase()}${aTable ? `, ${pluriel(aTable, 'table déjà installée', 'tables déjà installées')}` : ''}${aConfirmer ? `, <strong>${aConfirmer} à confirmer</strong>` : ''}.`
+      : `Rien de prévu au ${s.label.toLowerCase()} pour l'instant.`}</p>
+
+    <div class="panel">
+      <div class="timeline-wrap"><div class="timeline">
+        <div class="tl-row"><div></div><div class="tl-hours" style="grid-template-columns:repeat(${N},minmax(0,1fr))">${heures.join('')}</div></div>
+        ${lignes}
+      </div></div>
+      <div class="legend">
+        <span><i></i>Confirmée</span><span><i class="attente"></i>À confirmer</span><span><i class="arrivee"></i>À table</span><span><i class="terminee"></i>Terminée</span>
+        ${ligneNow ? '<span><i class="now"></i>Maintenant</span>' : ''}
+      </div>
+    </div>
+
+    <div class="cols">
+      <section>
+        <div class="section-title"><h2>Réservations du service</h2></div>
+        ${liste}
+      </section>
+      <section>
+        <div class="section-title"><h2>À savoir avant le service</h2></div>
+        ${infos ? `<ul class="notes">${infos}</ul>` : `<p class="empty">Pas d'allergie ni de consigne particulière sur ce service.</p>`}
+      </section>
+    </div>`;
+}
+
+/* ---------- Vue Réservations ---------- */
+function vueReservations() {
+  const depart = ui.date < TODAY || ui.date > addDays(TODAY, 13) ? ui.date : TODAY;
+  const semaine = Array.from({ length: 14 }, (_, i) => addDays(depart, i)).map(d => {
+    const cv = db.reservations.filter(r => r.date === d && actif(r)).reduce((n, r) => n + r.couverts, 0);
+    const dt = parse(d);
+    return `<button data-act="jour" data-val="${d}" aria-pressed="${d === ui.date}">
+      <span class="d">${d === TODAY ? 'Auj.' : dt.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</span>
+      <span class="n">${dt.getDate()}</span><span class="c">${cv} couv.</span></button>`;
+  }).join('');
+
+  const toutes = resasDu(ui.date);
+  const rs = toutes.filter(r => ui.filtreStatut === 'tous' || r.statut === ui.filtreStatut);
+  const corps = Object.entries(SERVICES).map(([k, s]) => {
+    const grp = rs.filter(r => serviceDe(r) === k);
+    if (!grp.length) return '';
+    const cv = grp.filter(actif).reduce((n, r) => n + r.couverts, 0);
+    return `<tr class="group"><td colspan="7">${s.label}<span>${pluriel(cv, 'couvert', 'couverts')}</span></td></tr>` + grp.map(r => {
+      const c = client(r.clientId);
+      return `<tr class="${actif(r) ? '' : 'off'}">
+        <td class="num">${heureFr(r.heure)}</td>
+        <td><button class="link nm" data-act="ouvrir-resa" data-id="${r.id}">${esc(c.nom)}</button>${c.allergies ? ` <span class="tag allergy">${esc(c.allergies)}</span>` : ''}</td>
+        <td>${r.couverts}</td>
+        <td>${r.tableId || ''}</td>
+        <td>${pill(r.statut)}</td>
+        <td>${esc(r.note)}</td>
+        <td><button class="btn small ghost" data-act="client" data-id="${c.id}">Fiche client</button></td>
+      </tr>`;
+    }).join('');
+  }).join('');
+
+  return `
+    <div class="head">
+      <h1>Réservations</h1>
+      <div class="head-tools">${navJour()}
+        <select data-change="filtre-statut" aria-label="Filtrer par statut">
+          <option value="tous">Tous les statuts</option>
+          ${Object.entries(STATUTS).map(([k, v]) => `<option value="${k}" ${ui.filtreStatut === k ? 'selected' : ''}>${v}</option>`).join('')}
+        </select>
+        <button class="btn" data-act="nouvelle-resa">Nouvelle réservation</button>
+      </div>
+    </div>
+    <p class="lede">${jourLong(ui.date)} : ${pluriel(toutes.filter(actif).length, 'réservation', 'réservations')}, ${pluriel(toutes.filter(actif).reduce((n, r) => n + r.couverts, 0), 'couvert', 'couverts')}.</p>
+    <div class="week">${semaine}</div>
+    <div class="panel table-wrap">
+      ${corps ? `<table>
+        <thead><tr><th>Heure</th><th>Client</th><th>Couverts</th><th>Table</th><th>Statut</th><th>Note</th><th></th></tr></thead>
+        <tbody>${corps}</tbody></table>`
+      : `<p class="empty" style="padding:24px">${toutes.length ? 'Aucune réservation avec ce statut ce jour-là.' : 'Aucune réservation ce jour-là.'}</p>`}
+    </div>`;
+}
+
+/* ---------- Vue Clients ---------- */
+function listeClients() {
+  const q = ui.recherche.trim().toLowerCase();
+  const items = db.clients.map(c => ({ c, st: statsClient(c.id) }))
+    .filter(({ c, st }) => {
+      if (q && !(c.nom + ' ' + c.tel + ' ' + c.email).toLowerCase().includes(q)) return false;
+      if (ui.filtreClient === 'vip') return c.tags.includes('VIP');
+      if (ui.filtreClient === 'habitues') return estHabitue(st);
+      if (ui.filtreClient === 'allergies') return !!c.allergies;
+      return true;
+    })
+    .sort((a, b) => b.st.visites - a.st.visites || a.c.nom.localeCompare(b.c.nom));
+  if (!items.length) return `<li><p class="empty" style="padding:16px 12px">Aucun client ne correspond.</p></li>`;
+  return items.map(({ c, st }) => `<li><button data-act="client" data-id="${c.id}" aria-current="${c.id === ui.clientId}">
+      <span class="nm">${esc(c.nom)}</span><span>${c.tags.includes('VIP') ? '<span class="tag vip">VIP</span>' : ''}</span>
+      <span class="sub">${pluriel(st.visites, 'visite', 'visites')}${st.derniere ? ', dernière le ' + jourCourt(st.derniere) : ''}</span>
+    </button></li>`).join('');
+}
+function ficheClient() {
+  const c = client(ui.clientId);
+  if (!c) return `<div class="fiche"><p class="empty">Choisissez un client dans la liste pour ouvrir sa fiche.</p></div>`;
+  const st = statsClient(c.id);
+  const histo = [...st.rs].reverse().slice(0, 12);
+  return `<div class="fiche">
+    <div class="fiche-head">
+      <div>
+        <h2>${esc(c.nom)}</h2>
+        <div class="fiche-contact">${[c.tel, c.email].filter(Boolean).map(esc).join('<br>') || 'Aucune coordonnée'}</div>
+        <div class="fiche-tags">${tagsClient(c, st)}</div>
+      </div>
+      <div class="head-tools">
+        <button class="btn ghost" data-act="modifier-client" data-id="${c.id}">Modifier la fiche</button>
+        <button class="btn" data-act="nouvelle-resa" data-client="${c.id}">Réserver une table</button>
+      </div>
+    </div>
+    <dl class="figures">
+      <div><dt>Visites</dt><dd>${st.visites}</dd></div>
+      <div><dt>Dépensé au total</dt><dd>${euro(st.total)}</dd></div>
+      <div><dt>Par couvert</dt><dd>${st.parCouvert ? euro(st.parCouvert) : '–'}</dd></div>
+      <div><dt>Absences</dt><dd${st.absences ? ' style="color:var(--wine)"' : ''}>${st.absences}</dd></div>
+    </dl>
+    ${st.prochaine ? `<div class="next-box"><span>Prochaine venue : <strong>${jourLong(st.prochaine.date)} à ${heureFr(st.prochaine.heure)}</strong>, ${pluriel(st.prochaine.couverts, 'couvert', 'couverts')}, table ${st.prochaine.tableId}</span>
+      <button class="btn small ghost" data-act="ouvrir-resa" data-id="${st.prochaine.id}">Ouvrir</button></div>` : ''}
+    ${c.notes ? `<div class="note-box">${esc(c.notes)}</div>` : ''}
+    <div class="section-title"><h3>Historique</h3><span>${st.rs.length > 12 ? '12 dernières sur ' + st.rs.length : ''}</span></div>
+    ${histo.length ? `<div class="table-wrap"><table style="min-width:480px">
+      <thead><tr><th>Date</th><th>Heure</th><th>Couverts</th><th>Statut</th><th>Addition</th></tr></thead>
+      <tbody>${histo.map(r => `<tr class="${actif(r) ? '' : 'off'}">
+        <td><button class="link" style="font-weight:500" data-act="ouvrir-resa" data-id="${r.id}">${jourCourt(r.date)}</button></td>
+        <td>${heureFr(r.heure)}</td><td>${r.couverts}</td><td>${pill(r.statut)}</td><td>${r.montant ? euro(r.montant) : ''}</td></tr>`).join('')}</tbody>
+    </table></div>` : `<p class="empty">Pas encore de réservation pour ce client.</p>`}
+  </div>`;
+}
+function vueClients() {
+  if (!client(ui.clientId)) ui.clientId = [...db.clients].sort((a, b) => statsClient(b.id).visites - statsClient(a.id).visites)[0]?.id;
+  const sts = db.clients.map(c => statsClient(c.id));
+  const chips = [['tous', 'Tous'], ['habitues', 'Habitués'], ['vip', 'VIP'], ['allergies', 'Allergies']];
+  return `
+    <div class="head">
+      <h1>Clients</h1>
+      <div class="head-tools"><button class="btn" data-act="nouveau-client">Nouveau client</button></div>
+    </div>
+    <p class="lede">${pluriel(db.clients.length, 'fiche', 'fiches')}, dont ${pluriel(sts.filter(estHabitue).length, 'habitué', 'habitués')} avec cinq visites ou plus.</p>
+    <div class="crm">
+      <div class="panel crm-list">
+        <div class="crm-search">
+          <input type="search" id="recherche" placeholder="Nom, téléphone ou e-mail" value="${esc(ui.recherche)}" aria-label="Chercher un client">
+          <div class="chips">${chips.map(([k, l]) => `<button data-act="filtre-client" data-val="${k}" aria-pressed="${ui.filtreClient === k}">${l}</button>`).join('')}</div>
+        </div>
+        <ul class="crm-items" id="crm-items">${listeClients()}</ul>
+      </div>
+      <div class="panel" id="fiche">${ficheClient()}</div>
+    </div>`;
+}
+
+/* ---------- Vue Salle ---------- */
+function etatTable(t, date, heure) {
+  if (heure === 'direct') {                           // état réel : qui est installé, qui arrive dans la demi-heure
+    const now = nowMin(), jour = resasDu(TODAY).filter(r => r.tableId === t.id && actif(r) && r.statut !== 'terminee');
+    const la = jour.find(r => r.statut === 'arrivee');
+    if (la) return { etat: 'occupee', r: la };
+    const suivante = jour.find(r => mins(r.heure) + duree(r) > now);
+    return suivante && mins(suivante.heure) - now <= 30 ? { etat: 'reservee', r: suivante } : { etat: 'libre', suivante };
+  }
+  const m = mins(heure);
+  const jour = resasDu(date).filter(r => r.tableId === t.id && actif(r) && r.statut !== 'terminee');
+  const enCours = jour.find(r => mins(r.heure) <= m && m < mins(r.heure) + duree(r));
+  if (enCours) return { etat: enCours.statut === 'arrivee' ? 'occupee' : 'reservee', r: enCours };
+  return { etat: 'libre', suivante: jour.find(r => mins(r.heure) > m) };
+}
+function vueSalle() {
+  if (ui.heureSalle === 'direct' && ui.date !== TODAY) ui.heureSalle = '20:00';
+  const heures = [];
+  Object.values(SERVICES).forEach(s => { for (let m = s.debut; m < s.fin; m += 15) heures.push(hhmm(m)); });
+  const etats = db.tables.map(t => ({ t, ...etatTable(t, ui.date, ui.heureSalle) }));
+  const nb = e => etats.filter(x => x.etat === e).length;
+  const plan = etats.map(({ t, etat, r, suivante }) => {
+    const ligne = r ? `<span>${esc(client(r.clientId).nom.split(' ').slice(-1)[0])}</span><span>${heureFr(r.heure)}, ${r.couverts} couv.</span>`
+      : suivante ? `<span>Libre</span><span>jusqu'à ${heureFr(suivante.heure)}</span>` : `<span>Libre</span><span>${t.places} places</span>`;
+    const act = r ? `data-act="ouvrir-resa" data-id="${r.id}"` : `data-act="nouvelle-resa" data-table="${t.id}" data-heure="${heureEff()}"`;
+    return `<button class="tbl ${etat} ${t.rond ? 'rond' : ''}" ${act}
+      style="left:${t.x}%;top:${(t.y / 62 * 100).toFixed(2)}%;width:${t.w}%;height:${(t.h / 62 * 100).toFixed(2)}%"
+      title="${t.id}, ${t.places} places">
+      <span class="id">${t.id}</span><span class="st">${ligne}</span></button>`;
+  }).join('');
+  return `
+    <div class="head">
+      <h1>Salle</h1>
+      <div class="head-tools">${navJour()}
+        <div class="seg" role="group" aria-label="Affichage">
+          <button data-act="salle-vue" data-val="3d" aria-pressed="${ui.salle3d}">3D</button>
+          <button data-act="salle-vue" data-val="plan" aria-pressed="${!ui.salle3d}">Plan</button>
+        </div>
+        <select data-change="heure-salle" aria-label="Heure"><option value="direct" ${ui.heureSalle === 'direct' ? 'selected' : ''}>En direct</option>${heures.map(h => `<option value="${h}" ${h === ui.heureSalle ? 'selected' : ''}>${heureFr(h)}</option>`).join('')}</select>
+      </div>
+    </div>
+    <p class="lede">${ledeSalle()}</p>
+    <div class="panel">
+      ${ui.salle3d ? '<div id="salle3d"></div>' : `<div class="plan-wrap"><div class="plan">
+        <span class="zone top">Verrière côté rue</span>
+        <span class="zone bar">Comptoir</span>
+        <span class="zone door">Entrée</span>
+        ${plan}
+      </div></div>`}
+      <div class="legend"><span><i class="attente" style="border-style:solid"></i>Libre</span><span><i></i>Réservée</span><span><i class="arrivee"></i>À table</span>${ui.salle3d ? '<span>Glissez pour tourner, molette pour zoomer</span>' : ''}</div>
+    </div>`;
+}
+
+/* ---------- Salle en 3D (three.js, chargé à la demande) ---------- */
+let g3d = null;
+const chargerThree = () => window.THREE ? Promise.resolve() : new Promise((ok, ko) => {
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  s.onload = ok; s.onerror = ko; document.head.append(s);
+});
+async function salle3D() {
+  const box = $('#salle3d');
+  try { await chargerThree(); }
+  catch (e) { box.innerHTML = '<p class="empty" style="padding:24px">La vue 3D a besoin d\'une connexion pour se charger. Le plan reste disponible.</p>'; return; }
+  if (!box.isConnected || box.firstChild) return;
+  const T = THREE, scene = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, 1, 600);
+  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  box.append(renderer.domElement);
+  scene.add(new T.HemisphereLight(0xffffff, 0x8fa08c, 0.62));
+  const sun = new T.DirectionalLight(0xfff3d6, 0.55);
+  sun.position.set(-40, 90, 50); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 55, bottom: -55, near: 1, far: 260 });
+  scene.add(sun);
+  const mesh = (geo, color, x, y, z, parent = scene) => {
+    const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color, roughness: 0.85 }));
+    m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+  };
+  mesh(new T.BoxGeometry(108, 2, 70), 0xA9B8A6, 0, -1, 0);                      // sol
+  mesh(new T.BoxGeometry(1, 20, 70), 0xDCE3D6, -54.5, 10, 0);                   // mur
+  mesh(new T.BoxGeometry(24, 11, 5), 0x14382B, 36, 5.5, 28);                    // comptoir, sert de passe
+  const verre = new T.Mesh(new T.BoxGeometry(108, 20, 0.6), new T.MeshStandardMaterial({ color: 0x9fc4b4, transparent: true, opacity: 0.28 }));
+  verre.position.set(0, 10, -35); scene.add(verre);                            // verrière
+
+  const etiquette = (l1, l2, fond) => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 100;
+    const x = c.getContext('2d');
+    x.fillStyle = fond; x.beginPath();
+    x.roundRect ? x.roundRect(0, 0, 256, 100, 22) : x.rect(0, 0, 256, 100); x.fill();
+    x.fillStyle = '#FAFCF8'; x.textAlign = 'center';
+    x.font = '700 40px "Bricolage Grotesque", system-ui, sans-serif'; x.fillText(l1, 128, 44);
+    x.font = '500 25px "Instrument Sans", system-ui, sans-serif'; x.fillText(l2, 128, 80, 236);
+    const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false }));
+    s.scale.set(13.5, 5.3, 1); return s;
+  };
+  const COUL = { libre: 0xFAFCF8, reservee: 0x14382B, occupee: 0xF0C544 };
+  const HABITS = [0x8E2140, 0x1F4F3C, 0x3D5A80, 0x5B6960, 0xB5651D];
+  const cibles = [], enVol = new Set(), dyn = new T.Group(); scene.add(dyn);
+  const peupler = () => {
+    dyn.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
+    while (dyn.children.length) dyn.remove(dyn.children[0]);
+    cibles.length = 0;
+    db.tables.forEach((t, n) => {
+      const { etat, r, suivante } = etatTable(t, ui.date, ui.heureSalle);
+      const g = new T.Group(); g.position.set(t.x + t.w / 2 - 50, 0, t.y + t.h / 2 - 31); dyn.add(g);
+      const plateau = mesh(t.rond ? new T.CylinderGeometry(t.w / 2, t.w / 2, 1, 48) : new T.BoxGeometry(t.w, 1, t.h), COUL[etat], 0, 7.5, 0, g);
+      plateau.userData = r ? { act: 'ouvrir-resa', id: r.id } : { act: 'nouvelle-resa', table: t.id, heure: heureEff() };
+      cibles.push(plateau);
+      mesh(new T.CylinderGeometry(0.8, 1.8, 7, 12), 0x5B6960, 0, 3.5, 0, g);
+      const sieges = [];
+      if (t.rond) for (let i = 0; i < t.places; i++) { const a = i / t.places * Math.PI * 2; sieges.push([Math.cos(a) * (t.w / 2 + 2.6), Math.sin(a) * (t.w / 2 + 2.6)]); }
+      else for (let i = 0, k = t.places / 2; i < k; i++) { const x = (i + 0.5) / k * t.w - t.w / 2; sieges.push([x, -t.h / 2 - 2.6], [x, t.h / 2 + 2.6]); }
+      // bons de la table, seulement si elle est réellement installée
+      const bs = r && r.statut === 'arrivee' ? bonsDe(r.id) : [];
+      const servi = !enVol.has(t.id) && bs.some(b => b.statut === 'parti');
+      const recl = bs.find(b => b.reclame && (b.statut === 'attente' || b.statut === 'marche'));
+      const vif = recl || bs.find(b => b.statut === 'pret') || bs.find(b => b.statut === 'marche');
+      sieges.forEach(([x, z], i) => {
+        mesh(new T.BoxGeometry(3.4, 4.4, 3.4), 0x5B6960, x, 2.2, z, g);
+        if (etat !== 'occupee' || i >= r.couverts) return;
+        const c = HABITS[(n + i) % HABITS.length];                // un convive par couvert
+        mesh(new T.CylinderGeometry(1.2, 1.7, 5, 14), c, x, 6.9, z, g);
+        mesh(new T.SphereGeometry(1.5, 18, 14), c, x, 10.6, z, g);
+        if (servi) {                                              // une assiette devant chaque convive servi
+          const f = t.rond ? (t.w / 2 - 2.2) / (t.w / 2 + 2.6) : 1;
+          mesh(new T.CylinderGeometry(1.25, 1.25, 0.3, 20), 0xffffff, x * f, 8.15, t.rond ? z * f : Math.sign(z) * (t.h / 2 - 1.9), g);
+        }
+      });
+      const l2 = vif ? `${vif === recl ? 'Réclamé' : vif.statut === 'pret' ? 'Au passe' : 'En marche'} : ${vif.service.toLowerCase()}`
+        : r ? `${client(r.clientId).nom.split(' ').slice(-1)[0]}, ${heureFr(r.heure)}`
+        : suivante ? `libre jusqu'à ${heureFr(suivante.heure)}` : `libre, ${t.places} places`;
+      const lbl = etiquette(t.id, l2, recl ? 'rgba(142,33,64,.96)' : 'rgba(23,34,29,.92)');
+      lbl.position.set(0, 16, 0); g.add(lbl);
+    });
+  };
+  peupler();
+
+  const o = ui.orbite;
+  const dessiner = () => {
+    cam.position.set(Math.sin(o.a) * Math.cos(o.h) * o.d, Math.sin(o.h) * o.d, Math.cos(o.a) * Math.cos(o.h) * o.d);
+    cam.lookAt(0, 2, 0); renderer.render(scene, cam);
+  };
+  // une assiette quitte le passe et vole jusqu'à la table
+  const envol = id => {
+    const t = table(id);
+    if (!t || matchMedia('(prefers-reduced-motion: reduce)').matches) { peupler(); dessiner(); return; }
+    const dep = new T.Vector3(36, 12, 28), but = new T.Vector3(t.x + t.w / 2 - 50, 9, t.y + t.h / 2 - 31);
+    const a = mesh(new T.CylinderGeometry(2, 2, 0.45, 24), 0xffffff, dep.x, dep.y, dep.z), t0 = performance.now();
+    enVol.add(id);
+    const pas = now => {
+      if (g3d?.renderer !== renderer) return;
+      const k = Math.min(1, (now - t0) / 1100), e = k * k * (3 - 2 * k);
+      a.position.lerpVectors(dep, but, e); a.position.y += Math.sin(k * Math.PI) * 16;
+      if (k < 1) { dessiner(); requestAnimationFrame(pas); }
+      else { scene.remove(a); enVol.delete(id); peupler(); dessiner(); }
+    };
+    requestAnimationFrame(pas);
+  };
+  const ro = new ResizeObserver(() => {
+    const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dessiner();
+  });
+  ro.observe(box);
+  const el = renderer.domElement, ray = new T.Raycaster();
+  const viser = e => {
+    const b = el.getBoundingClientRect();
+    ray.setFromCamera({ x: (e.clientX - b.left) / b.width * 2 - 1, y: -(e.clientY - b.top) / b.height * 2 + 1 }, cam);
+    return ray.intersectObjects(cibles)[0]?.object;
+  };
+  let drag = null, bouge = 0;
+  el.onpointerdown = e => { drag = [e.clientX, e.clientY]; bouge = 0; el.setPointerCapture(e.pointerId); };
+  el.onpointermove = e => {
+    if (!drag) { el.style.cursor = viser(e) ? 'pointer' : 'grab'; return; }
+    const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+    bouge += Math.abs(dx) + Math.abs(dy); drag = [e.clientX, e.clientY];
+    o.a -= dx * 0.008; o.h = Math.min(1.5, Math.max(0.22, o.h + dy * 0.006)); dessiner();
+  };
+  el.onpointerup = e => { drag = null; if (bouge < 6) { const c = viser(e); if (c) actions[c.userData.act](c.userData); } };
+  el.addEventListener('wheel', e => { e.preventDefault(); o.d = Math.min(230, Math.max(55, o.d + e.deltaY * 0.08)); dessiner(); }, { passive: false });
+  document.fonts?.ready.then(() => { if (g3d?.renderer === renderer) { peupler(); dessiner(); } });
+  g3d = { renderer, ro, envol, peupler: () => { peupler(); dessiner(); } };
+}
+
+/* ---------- Bons de commande en direct ---------- */
+const CARTE = {
+  'Entrées': [['Œuf mayonnaise', 7], ['Poireaux vinaigrette', 9], ['Terrine de campagne', 10], ['Velouté de potimarron', 9]],
+  'Plats': [['Steak frites', 22], ['Blanquette de veau', 21], ['Poisson du marché', 24], ['Saucisse purée', 18], ['Risotto aux champignons', 19]],
+  'Desserts': [['Crème caramel', 8], ['Mousse au chocolat', 8], ['Tarte Tatin', 9], ['Île flottante', 8]]
+};
+const SUITE = { attente: ['marche', 'Lancer'], marche: ['pret', 'Prêt'], pret: ['parti', 'Envoyer'] };
+ui.heureSalle = 'direct';
+const tps = () => Date.now() + ui.avance;            // horloge des bons, accélérée par la simulation
+const minDepuis = t => Math.max(0, Math.floor((tps() - t) / 60000));
+const bonsDe = resaId => db.bons.filter(b => b.resaId === resaId);
+const estReclame = b => !!b.reclame && (b.statut === 'attente' || b.statut === 'marche');
+const heureEff = () => ui.heureSalle === 'direct' ? hhmm(Math.floor(nowMin() / 15) * 15) : ui.heureSalle;
+function ledeSalle() {
+  const es = db.tables.map(t => etatTable(t, ui.date, ui.heureSalle).etat), nb = e => es.filter(x => x === e).length;
+  return `${ui.heureSalle === 'direct' ? 'En direct' : `${jourLong(ui.date)} à ${heureFr(ui.heureSalle)}`} : <strong>${pluriel(nb('libre'), 'table libre', 'tables libres')}</strong>, ${pluriel(nb('reservee'), 'réservée', 'réservées')}, ${nb('occupee')} à table. Touchez une table libre pour la réserver.`;
+}
+function creerBon(r, service, lignes) {
+  if (!lignes) {                                      // simulation : un plat au hasard par couvert
+    const m = {};
+    for (let i = 0; i < r.couverts; i++) { const [nom, prix] = CARTE[service][Math.floor(Math.random() * CARTE[service].length)]; (m[nom] ||= { q: 0, nom, prix }).q++; }
+    lignes = Object.values(m);
+  }
+  db.bons.push({ id: 'b' + uid(), resaId: r.id, tableId: r.tableId, service, lignes, statut: 'attente', cree: tps(), maj: tps(), reclame: null, cuisson: 3 + Math.floor(Math.random() * 5) });
+}
+function avancerBon(b) {
+  b.statut = SUITE[b.statut][0]; b.maj = tps();
+  if (b.statut === 'parti') g3d?.envol?.(b.tableId);
+}
+function vueBons() {
+  const resa = b => db.reservations.find(r => r.id === b.resaId);
+  const vivants = db.bons.filter(b => b.statut === 'parti' || resa(b)?.statut === 'arrivee');
+  const enCours = vivants.filter(b => b.statut !== 'parti');
+  const ticket = b => {
+    const r = resa(b), c = r && client(r.clientId), suite = SUITE[b.statut], age = minDepuis(b.cree);
+    const ref = b.service === 'Plats' ? b.reclame : b.cree;   // des plats en attente ne sont pas en retard tant qu'ils ne sont pas réclamés
+    const tard = (b.statut === 'attente' || b.statut === 'marche') && !!ref && minDepuis(ref) >= 8;
+    const temps = b.statut === 'parti' ? `servi en ${Math.max(1, Math.round((b.maj - b.cree) / 60000))} min` : b.statut === 'pret' ? `prêt depuis ${minDepuis(b.maj)} min` : `${age} min`;
+    return `<article class="bon ${b.statut} ${estReclame(b) ? 'reclame' : ''}" data-bon="${b.id}">
+      <header><span class="tb">${b.tableId}</span><span class="sv">${b.service}<small>${c ? esc(c.nom.split(' ').slice(-1)[0]) + ', ' : ''}${r ? r.couverts + ' couv.' : ''}</small></span><span class="age ${tard ? 'tard' : ''}">${temps}</span></header>
+      <ul>${b.lignes.map(l => `<li><b>${l.q}</b> ${esc(l.nom)}</li>`).join('')}</ul>
+      ${estReclame(b) ? `<p class="tampon">Réclamé depuis ${minDepuis(b.reclame)} min</p>` : ''}
+      ${suite ? `<footer><button class="btn small" data-act="bon-suite" data-id="${b.id}">${suite[1]}</button>${b.statut !== 'pret' && !b.reclame ? `<button class="btn small ghost" data-act="bon-reclamer" data-id="${b.id}">Réclamer</button>` : ''}</footer>` : ''}
+    </article>`;
+  };
+  const colonne = ([k, titre]) => {
+    let l = vivants.filter(b => b.statut === k);
+    l = k === 'parti' ? l.sort((a, b) => b.maj - a.maj).slice(0, 5) : l.sort((a, b) => estReclame(b) - estReclame(a) || a.cree - b.cree);
+    return `<section class="col"><h2>${titre}<span>${k === 'parti' ? '' : l.length}</span></h2><div class="col-list">${l.map(ticket).join('')}</div></section>`;
+  };
+  const nRecl = enCours.filter(estReclame).length;
+  return `
+    <div class="head">
+      <h1>Bons en direct</h1>
+      <div class="head-tools">
+        <button class="btn ${ui.sim ? 'ghost' : ''}" data-act="sim">${ui.sim ? 'Arrêter la simulation' : 'Simuler un service'}</button>
+        <button class="btn ghost" data-act="nouveau-bon">Saisir un bon</button>
+      </div>
+    </div>
+    <p class="lede">${enCours.length
+      ? `<strong>${pluriel(enCours.length, 'bon', 'bons')} en cours</strong>${nRecl ? `, dont ${pluriel(nRecl, 'réclamé', 'réclamés')}` : ''}.`
+      : 'Aucun bon en cours. Simulez un service pour voir les bons défiler, ou saisissez-en un.'}${ui.sim ? ' Simulation : une minute passe toutes les deux secondes.' : ''}</p>
+    <div class="board">${[['attente', 'Pris'], ['marche', 'En marche'], ['pret', 'Au passe'], ['parti', 'Partis']].map(colonne).join('')}</div>`;
+}
+function ouvrirBon() {
+  const tables = db.reservations.filter(r => r.date === TODAY && r.statut === 'arrivee');
+  if (!tables.length) return toast('Aucune table installée. Installez une table dans Service, ou simulez un service.');
+  $('#dlg').innerHTML = `
+    <form id="form-bon" novalidate>
+      <h2>Saisir un bon</h2>
+      <label>Table <select name="resa">${tables.map(r => `<option value="${r.id}">${r.tableId}, ${esc(client(r.clientId).nom)}, ${r.couverts} couv.</option>`).join('')}</select></label>
+      ${Object.entries(CARTE).map(([s, plats]) => `<fieldset><legend>${s}</legend>${plats.map(([n, prix], i) =>
+        `<label class="qte"><input type="number" min="0" max="12" name="q:${s}:${i}" value="0" aria-label="Quantité, ${n}"> ${n} <span class="hint">${prix} €</span></label>`).join('')}</fieldset>`).join('')}
+      <div class="form-error" role="alert"></div>
+      <div class="form-foot"><span></span>
+        <div><button type="button" class="btn ghost" data-act="fermer">Fermer</button><button class="btn">Envoyer en cuisine</button></div>
+      </div>
+    </form>`;
+  $('#dlg').showModal();
+}
+function enregistrerBon(form) {
+  const f = Object.fromEntries(new FormData(form)), r = db.reservations.find(x => x.id === f.resa);
+  let n = 0;
+  Object.entries(CARTE).forEach(([s, plats]) => {
+    const lignes = plats.map(([nom, prix], i) => ({ q: parseInt(f[`q:${s}:${i}`], 10) || 0, nom, prix })).filter(l => l.q > 0);
+    if (lignes.length) { creerBon(r, s, lignes); n++; }
+  });
+  if (!n) { $('.form-error', form).textContent = 'Indiquez au moins un plat.'; return; }
+  save(); ui.vue = 'bons'; $('#dlg').close(); render();
+  toast(`${pluriel(n, 'bon envoyé', 'bons envoyés')} en cuisine pour la table ${r.tableId}`);
+}
+
+/* Simulation : la salle installe, commande et réclame, la cuisine fait marcher et envoie */
+function simStep() {
+  ui.avance += 58000;
+  const t = tps(), age = x => (t - x) / 60000, hasard = p => Math.random() < p;
+  const aTable = () => db.reservations.filter(r => r.date === TODAY && r.statut === 'arrivee');
+  if (aTable().length < 8 && hasard(0.4)) {
+    const prises = new Set(aTable().map(r => r.tableId));
+    let r = db.reservations.filter(x => x.date === TODAY && x.statut === 'confirmee' && !prises.has(x.tableId)).sort(parHeure)[0];
+    if (!r) {                                         // plus de réservation à installer : un client de passage
+      const libres = db.tables.filter(x => !prises.has(x.id)), t0 = libres[Math.floor(Math.random() * libres.length)];
+      const s = SERVICES[nowMin() < 17 * 60 ? 'dejeuner' : 'diner'];
+      if (t0) {
+        r = { id: 'r' + uid(), clientId: db.clients[Math.floor(Math.random() * db.clients.length)].id, date: TODAY, tableId: t0.id, note: 'Sans réservation',
+          heure: hhmm(Math.min(Math.max(Math.floor(nowMin() / 15) * 15, s.debut), s.fin - 120)), couverts: Math.min(t0.places, 2 + Math.floor(Math.random() * 3)) };
+        db.reservations.push(r);
+      }
+    }
+    if (r) r.statut = 'arrivee';
+  }
+  aTable().forEach(r => {
+    const bs = bonsDe(r.id), de = s => bs.find(b => b.service === s);
+    const e = de('Entrées'), p = de('Plats'), d = de('Desserts');
+    if (!e && !p) { if (hasard(0.5)) { creerBon(r, 'Entrées'); creerBon(r, 'Plats'); } return; }
+    if (p && p.statut === 'attente' && !p.reclame && (!e || (e.statut === 'parti' && age(e.maj) >= 5))) p.reclame = t;
+    if (p && p.statut === 'parti' && !d && age(p.maj) >= 8) creerBon(r, 'Desserts');
+    if (d && d.statut === 'parti' && age(d.maj) >= 6) { r.statut = 'terminee'; r.montant = bs.reduce((a, b) => a + b.lignes.reduce((x, l) => x + l.q * l.prix, 0), 0); }
+  });
+  db.bons.forEach(b => {
+    if (b.statut === 'attente') { if ((b.service !== 'Plats' || b.reclame) && age(b.reclame || b.cree) >= 1) avancerBon(b); }
+    else if (b.statut === 'marche') { if (age(b.maj) >= b.cuisson) avancerBon(b); else if (!b.reclame && age(b.maj) >= 4 && hasard(0.12)) b.reclame = t; }
+    else if (b.statut === 'pret' && age(b.maj) >= 1 && hasard(0.6)) avancerBon(b);
+  });
+  db.bons = db.bons.filter((b, i) => b.statut !== 'parti' || i >= db.bons.length - 80);
+}
+function rafraichir() {
+  if (ui.vue === 'clients' || $('#dlg').open || document.activeElement?.matches?.('select, input, textarea')) return;
+  if (ui.vue === 'salle' && ui.salle3d && g3d) { g3d.peupler(); $('.lede').innerHTML = ledeSalle(); }
+  else render();
+}
+setInterval(() => { if (ui.sim) { simStep(); save(); rafraichir(); } }, 2000);
+
+/* ---------- Rendu ---------- */
+const VUES = { service: vueService, bons: vueBons, reservations: vueReservations, clients: vueClients, salle: vueSalle };
+const NAV = { service: 'Service', bons: 'Bons', reservations: 'Réservations', clients: 'Clients', salle: 'Salle' };
+function render() {
+  if (g3d) { g3d.ro.disconnect(); g3d.renderer.dispose(); g3d.renderer.forceContextLoss(); g3d = null; }
+  // les bons glissent de leur ancienne place vers la nouvelle
+  const avant = ui.vue === 'bons' && $('.board') ? new Map([...document.querySelectorAll('[data-bon]')].map(e => [e.dataset.bon, e.getBoundingClientRect()])) : null;
+  $('#main').innerHTML = VUES[ui.vue]();
+  if (ui.vue === 'salle' && ui.salle3d) salle3D();
+  if (avant && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('[data-bon]').forEach(e => {
+    const a = avant.get(e.dataset.bon), b = e.getBoundingClientRect();
+    if (!a) e.animate([{ opacity: 0, transform: 'translateY(-14px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
+    else if (Math.abs(a.left - b.left) + Math.abs(a.top - b.top) > 2) e.animate(
+      [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) rotate(-2deg)`, zIndex: 5 }, { transform: 'none', zIndex: 5 }],
+      { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+  const badges = {
+    reservations: db.reservations.filter(r => r.statut === 'attente' && r.date >= TODAY).length,
+    bons: db.bons.filter(b => b.statut !== 'parti' && db.reservations.find(r => r.id === b.resaId)?.statut === 'arrivee').length
+  };
+  document.querySelectorAll('.nav button').forEach(b => {
+    const v = b.dataset.val;
+    v === ui.vue ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+    b.innerHTML = NAV[v] + (badges[v] ? `<span class="count">${badges[v]}</span>` : '');
+  });
+}
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------- Fenêtre réservation ---------- */
+function ouvrirResa(preset = {}) {
+  const existante = preset.id ? db.reservations.find(r => r.id === preset.id) : null;
+  const r = { date: ui.date, heure: ui.service === 'dejeuner' ? '12:30' : '20:00', couverts: 2, tableId: '', statut: 'confirmee', note: '', ...existante, ...preset };
+  const c = r.clientId ? client(r.clientId) : null;
+  const options = Object.entries(SERVICES).map(([k, s]) => {
+    const list = creneaux(k);
+    if (serviceDe(r) === k && !list.includes(r.heure)) { list.push(r.heure); list.sort(); }
+    return `<optgroup label="${s.label}">${list.map(h => `<option value="${h}" ${h === r.heure ? 'selected' : ''}>${heureFr(h)}</option>`).join('')}</optgroup>`;
+  }).join('');
+  $('#dlg').innerHTML = `
+    <form id="form-resa" novalidate>
+      <h2>${existante ? 'Réservation de ' + esc(c.nom) : 'Nouvelle réservation'}</h2>
+      <input type="hidden" name="id" value="${existante ? r.id : ''}">
+      <div class="grid2">
+        <label>Client
+          <input type="text" name="client" list="noms" value="${esc(c?.nom)}" autocomplete="off" required placeholder="Nom du client">
+          <datalist id="noms">${db.clients.map(x => `<option value="${esc(x.nom)}">`).join('')}</datalist>
+        </label>
+        <label>Téléphone <input type="tel" name="tel" value="${esc(c?.tel)}" placeholder="Pour un nouveau client"></label>
+      </div>
+      <div class="grid3">
+        <label>Date <input type="date" name="date" value="${r.date}" required></label>
+        <label>Heure <select name="heure">${options}</select></label>
+        <label>Couverts <input type="number" name="couverts" min="1" max="8" value="${r.couverts}" required></label>
+      </div>
+      <div class="grid2">
+        <label>Table
+          <select name="tableId">
+            <option value="">Choisir automatiquement</option>
+            ${db.tables.map(t => `<option value="${t.id}" ${t.id === r.tableId ? 'selected' : ''}>${t.id} (${t.places} places)</option>`).join('')}
+          </select>
+        </label>
+        <label>Statut
+          <select name="statut">${Object.entries(STATUTS).map(([k, v]) => `<option value="${k}" ${k === r.statut ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        </label>
+      </div>
+      <label id="champ-montant" ${r.statut === 'terminee' ? '' : 'hidden'}>Addition en euros
+        <input type="number" name="montant" min="0" step="1" value="${r.montant ?? ''}" placeholder="Montant encaissé">
+      </label>
+      <label>Note pour la salle <span class="hint">Occasion, placement, contrainte horaire</span>
+        <textarea name="note" rows="2">${esc(r.note)}</textarea>
+      </label>
+      <div class="form-error" role="alert"></div>
+      <div class="form-foot">
+        ${existante ? `<button type="button" class="btn danger" data-act="supprimer-resa" data-id="${r.id}">Supprimer</button>` : '<span></span>'}
+        <div><button type="button" class="btn ghost" data-act="fermer">Fermer</button><button class="btn">Enregistrer</button></div>
+      </div>
+    </form>`;
+  $('#dlg').showModal();
+  if (preset.statut === 'terminee') $('#dlg [name=montant]').focus();
+}
+function enregistrerResa(form) {
+  const f = Object.fromEntries(new FormData(form));
+  const erreur = msg => { $('.form-error', form).textContent = msg; };
+  const nom = f.client.trim().replace(/\s+/g, ' ');
+  const couverts = parseInt(f.couverts, 10);
+  if (!nom) return erreur('Indiquez le nom du client.');
+  if (!f.date) return erreur('Indiquez la date.');
+  if (!(couverts >= 1 && couverts <= 8)) return erreur('La plus grande table compte 8 places. Indiquez entre 1 et 8 couverts.');
+  const existante = db.reservations.find(x => x.id === f.id);
+  const r = { id: f.id || 'r' + uid(), date: f.date, heure: f.heure, couverts, tableId: f.tableId, statut: f.statut, note: f.note.trim() };
+  if (r.statut === 'terminee') r.montant = Math.max(0, parseFloat(f.montant) || 0);
+  if (actif(r) && r.statut !== 'terminee') {
+    if (!r.tableId) {
+      const t = tableLibre(r);
+      if (!t) return erreur(`Aucune table libre pour ${pluriel(couverts, 'couvert', 'couverts')} à ${heureFr(r.heure)}. Essayez un autre horaire.`);
+      r.tableId = t.id;
+    } else {
+      const t = table(r.tableId), k = conflit(r);
+      if (t.places < couverts) return erreur(`La table ${t.id} n'a que ${t.places} places.`);
+      if (k) return erreur(`La table ${t.id} est déjà prise à ${heureFr(k.heure)} par ${client(k.clientId).nom}. Choisissez une autre table ou un autre horaire.`);
+    }
+  } else if (!r.tableId) r.tableId = existante?.tableId || '';
+  let c = db.clients.find(x => x.nom.toLowerCase() === nom.toLowerCase());
+  if (!c) { c = { id: 'c' + uid(), nom, tel: f.tel.trim(), email: '', tags: [], allergies: '', notes: '', cree: TODAY }; db.clients.push(c); }
+  else if (f.tel.trim()) c.tel = f.tel.trim();
+  r.clientId = c.id;
+  if (existante) Object.keys(existante).forEach(k => delete existante[k]), Object.assign(existante, r);
+  else db.reservations.push(r);
+  save();
+  ui.date = r.date;
+  if (r.statut !== 'terminee' || !existante) ui.service = serviceDe(r);
+  $('#dlg').close(); render();
+  toast(existante ? 'Réservation enregistrée' : `Table ${r.tableId} réservée pour ${c.nom}, ${heureFr(r.heure)}`);
+}
+
+/* ---------- Fenêtre client ---------- */
+function ouvrirClient(id) {
+  const c = client(id) || { nom: '', tel: '', email: '', tags: [], allergies: '', notes: '' };
+  $('#dlg').innerHTML = `
+    <form id="form-client" novalidate>
+      <h2>${id ? 'Modifier la fiche' : 'Nouveau client'}</h2>
+      <input type="hidden" name="id" value="${id || ''}">
+      <label>Nom <input type="text" name="nom" value="${esc(c.nom)}" required></label>
+      <div class="grid2">
+        <label>Téléphone <input type="tel" name="tel" value="${esc(c.tel)}"></label>
+        <label>E-mail <input type="email" name="email" value="${esc(c.email)}"></label>
+      </div>
+      <div class="grid2">
+        <label>Étiquettes <span class="hint">Séparées par des virgules</span><input type="text" name="tags" value="${esc(c.tags.join(', '))}" placeholder="VIP, Entreprise"></label>
+        <label>Allergies <span class="hint">Affichées en salle</span><input type="text" name="allergies" value="${esc(c.allergies)}" placeholder="Gluten, arachides"></label>
+      </div>
+      <label>Notes <textarea name="notes" rows="3" placeholder="Préférences, habitudes, table favorite">${esc(c.notes)}</textarea></label>
+      <div class="form-error" role="alert"></div>
+      <div class="form-foot"><span></span>
+        <div><button type="button" class="btn ghost" data-act="fermer">Fermer</button><button class="btn">Enregistrer</button></div>
+      </div>
+    </form>`;
+  $('#dlg').showModal();
+}
+function enregistrerClient(form) {
+  const f = Object.fromEntries(new FormData(form));
+  const nom = f.nom.trim().replace(/\s+/g, ' ');
+  if (!nom) { $('.form-error', form).textContent = 'Indiquez le nom du client.'; return; }
+  const doublon = db.clients.find(x => x.nom.toLowerCase() === nom.toLowerCase() && x.id !== f.id);
+  if (doublon) { $('.form-error', form).textContent = `Une fiche existe déjà au nom de ${doublon.nom}.`; return; }
+  let c = client(f.id);
+  if (!c) { c = { id: 'c' + uid(), cree: TODAY }; db.clients.push(c); }
+  Object.assign(c, {
+    nom, tel: f.tel.trim(), email: f.email.trim(), allergies: f.allergies.trim(), notes: f.notes.trim(),
+    tags: f.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => t.toLowerCase() === 'vip' ? 'VIP' : t)
+  });
+  save();
+  ui.vue = 'clients'; ui.clientId = c.id; ui.recherche = ''; ui.filtreClient = 'tous';
+  $('#dlg').close(); render(); toast('Fiche enregistrée');
+}
+
+/* ---------- Actions ---------- */
+const actions = {
+  vue: d => { ui.vue = d.val; render(); window.scrollTo(0, 0); },
+  jour: d => { ui.date = d.val === 'today' ? TODAY : /^-?\d$/.test(d.val) ? addDays(ui.date, +d.val) : d.val; render(); },
+  service: d => { ui.service = d.val; render(); },
+  'salle-vue': d => { ui.salle3d = d.val === '3d'; render(); },
+  sim: () => {
+    ui.sim = !ui.sim;
+    if (ui.sim) for (let i = 0; i < 4; i++) simStep();
+    save(); render(); toast(ui.sim ? 'Simulation lancée' : 'Simulation arrêtée');
+  },
+  'bon-suite': d => { avancerBon(db.bons.find(x => x.id === d.id)); save(); render(); },
+  'bon-reclamer': d => {
+    const b = db.bons.find(x => x.id === d.id); b.reclame = tps(); save(); render();
+    toast(`Réclamé en cuisine : ${b.service.toLowerCase()} de la table ${b.tableId}`);
+  },
+  'nouveau-bon': () => ouvrirBon(),
+  'nouvelle-resa': d => {
+    const p = {};
+    if (d.client) p.clientId = d.client;
+    if (d.table) { p.tableId = d.table; p.couverts = Math.min(2, table(d.table).places); }
+    if (d.heure) {
+      const s = SERVICES[mins(d.heure) < 17 * 60 ? 'dejeuner' : 'diner'];
+      p.heure = hhmm(Math.min(Math.max(mins(d.heure), s.premier), s.dernier));
+    }
+    if (d.client && ui.date < TODAY) p.date = TODAY;
+    ouvrirResa(p);
+  },
+  'ouvrir-resa': d => ouvrirResa({ id: d.id }),
+  cloturer: d => ouvrirResa({ id: d.id, statut: 'terminee' }),
+  statut: d => {
+    const r = db.reservations.find(x => x.id === d.id);
+    r.statut = d.val; save(); render();
+    const nom = client(r.clientId).nom;
+    toast({ confirmee: `Réservation de ${nom} confirmée`, arrivee: `${nom} est à table ${r.tableId}`, annulee: `Réservation de ${nom} annulée`, noshow: `${nom} noté absent` }[d.val]);
+  },
+  'supprimer-resa': (d, el) => {
+    if (!el.dataset.sur) { el.dataset.sur = '1'; el.textContent = 'Confirmer la suppression'; return; }
+    db.reservations = db.reservations.filter(r => r.id !== d.id);
+    save(); $('#dlg').close(); render(); toast('Réservation supprimée');
+  },
+  client: d => { ui.vue = 'clients'; ui.clientId = d.id; render(); },
+  'nouveau-client': () => ouvrirClient(null),
+  'modifier-client': d => ouvrirClient(d.id),
+  'filtre-client': d => { ui.filtreClient = d.val; render(); },
+  fermer: () => $('#dlg').close(),
+  reset: (d, el) => {
+    if (!el.dataset.sur) { el.dataset.sur = '1'; el.textContent = 'Confirmer : tout remplacer'; setTimeout(() => { delete el.dataset.sur; el.textContent = 'Remettre les données de démo'; }, 4000); return; }
+    delete el.dataset.sur; el.textContent = 'Remettre les données de démo';
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    db = charger(); db.bons ||= []; ui.clientId = null; ui.date = TODAY; render(); toast('Données de démo rétablies');
+  }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (el) { actions[el.dataset.act]?.(el.dataset, el); return; }
+  if (e.target === $('#dlg')) $('#dlg').close();
+});
+document.addEventListener('change', e => {
+  const el = e.target, k = el.dataset.change;
+  if (k === 'date' && el.value) { ui.date = el.value; render(); }
+  if (k === 'filtre-statut') { ui.filtreStatut = el.value; render(); }
+  if (k === 'heure-salle') { ui.heureSalle = el.value; if (el.value === 'direct') ui.date = TODAY; render(); }
+  if (el.name === 'statut' && el.form?.matches('#form-resa')) $('#champ-montant').hidden = el.value !== 'terminee';
+  if (el.name === 'client' && el.form?.matches('#form-resa')) {
+    const c = db.clients.find(x => x.nom.toLowerCase() === el.value.trim().toLowerCase());
+    if (c) el.form.tel.value = c.tel;
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'recherche') { ui.recherche = e.target.value; $('#crm-items').innerHTML = listeClients(); }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.matches('#form-resa')) enregistrerResa(e.target);
+  if (e.target.matches('#form-client')) enregistrerClient(e.target);
+  if (e.target.matches('#form-bon')) enregistrerBon(e.target);
+});
+
+render();
+// hors ligne : le service worker garde l'app en cache (HTTPS uniquement, ignoré sinon)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
