@@ -373,7 +373,7 @@ const heureFr = h => h.replace(':', 'h').replace(/h00$/, 'h').replace(/^0/, '');
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const jourLong = s => cap(parse(s).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }));
 const jourCourt = s => parse(s).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
-const euro = n => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
+const euro = n => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n || 0);
 const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
 const uid = () => Math.random().toString(36).slice(2, 10);
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
