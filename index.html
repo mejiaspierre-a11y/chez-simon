@@ -341,7 +341,22 @@ textarea { resize: vertical; min-height: 64px; }
   </div>
 </aside>
 
-<main id="main"></main>
+<main id="main"><p class="empty" style="padding:24px">Chargement de Chez Simon…</p></main>
+<script>
+// Script séparé et volontairement simple : il fonctionne même si le script principal plante.
+window.onerror = function (msg, src, ligne) {
+  var m = document.getElementById('main');
+  if (m) m.innerHTML = '<div style="padding:24px;max-width:60ch"><h2 style="margin-bottom:8px">L’app n’a pas pu démarrer</h2>'
+    + '<p>Faites une capture de cet écran et envoyez-la : elle indique la cause.</p>'
+    + '<p style="margin-top:12px;font-family:monospace;font-size:13px;word-break:break-word">' + String(msg).replace(/</g, '&lt;') + ' (ligne ' + ligne + ')</p>'
+    + '<p style="margin-top:12px">' + navigator.userAgent.replace(/</g, '&lt;') + '</p></div>';
+};
+if (/[?&]reset/.test(location.search) && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })
+    .then(function () { return window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : null; })
+    .then(function () { location.replace(location.pathname); });
+}
+</script>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -484,7 +499,7 @@ function charger() {
   try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
   return d;
 }
-db = charger(); db.bons ||= [];
+db = charger(); if (!db.bons) db.bons = [];
 
 /* ---------- État de l'interface ---------- */
 const ui = {
@@ -962,7 +977,7 @@ function ledeSalle() {
 function creerBon(r, service, lignes) {
   if (!lignes) {                                      // simulation : un plat au hasard par couvert
     const m = {};
-    for (let i = 0; i < r.couverts; i++) { const [nom, prix] = CARTE[service][Math.floor(Math.random() * CARTE[service].length)]; (m[nom] ||= { q: 0, nom, prix }).q++; }
+    for (let i = 0; i < r.couverts; i++) { const [nom, prix] = CARTE[service][Math.floor(Math.random() * CARTE[service].length)]; if (!m[nom]) m[nom] = { q: 0, nom, prix }; m[nom].q++; }
     lignes = Object.values(m);
   }
   db.bons.push({ id: 'b' + uid(), resaId: r.id, tableId: r.tableId, service, lignes, statut: 'attente', cree: tps(), maj: tps(), reclame: null, cuisson: 3 + Math.floor(Math.random() * 5) });
@@ -1285,7 +1300,7 @@ const actions = {
     if (!el.dataset.sur) { el.dataset.sur = '1'; el.textContent = 'Confirmer : tout remplacer'; setTimeout(() => { delete el.dataset.sur; el.textContent = 'Remettre les données de démo'; }, 4000); return; }
     delete el.dataset.sur; el.textContent = 'Remettre les données de démo';
     try { localStorage.removeItem(KEY); } catch (e) {}
-    db = charger(); db.bons ||= []; ui.clientId = null; ui.date = TODAY; render(); toast('Données de démo rétablies');
+    db = charger(); if (!db.bons) db.bons = []; ui.clientId = null; ui.date = TODAY; render(); toast('Données de démo rétablies');
   }
 };
 document.addEventListener('click', e => {
@@ -1316,7 +1331,7 @@ document.addEventListener('submit', e => {
 
 render();
 // hors ligne : le service worker garde l'app en cache (HTTPS uniquement, ignoré sinon)
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !/[?&]reset/.test(location.search)) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
